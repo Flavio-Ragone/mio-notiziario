@@ -1,0 +1,5 @@
+telethon
+pymupdf
+google-genai
+feedparser
+edge-tts
