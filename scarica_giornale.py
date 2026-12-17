@@ -1,16 +1,17 @@
 import os
-import re
 import json
 import time
 import asyncio
 from datetime import datetime
 from urllib.parse import urlparse, parse_qs
 import fitz  # libreria pymupdf
+import feedparser
 import edge_tts
 from google import genai
 from telethon import TelegramClient
 from telethon.sessions import StringSession
 
+# --- CONFIGURAZIONE (usa i Secrets di GitHub) ---
 API_ID = int(os.environ['TG_API_ID'])
 API_HASH = os.environ['TG_API_HASH']
 STRING_SESSION = os.environ['TG_STRING_SESSION']
@@ -24,14 +25,16 @@ CARTELLA_DESTINAZIONE = './giornali_oggi'
 CARTELLA_WEB_POMERIGGIO = './ed-pomeriggio-7b3c9e1a'
 VOCE_PODCAST = 'it-IT-GiuseppeNeural'
 
-import feedparser
-
 FEED_IMMAGINI = [
     "https://www.ilsole24ore.com/rss/economia.xml",
     "https://www.ilsole24ore.com/rss/finanza.xml",
     "https://www.ansa.it/sito/notizie/politica/politica_rss.xml",
     "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
 ]
+
+os.makedirs(CARTELLA_DESTINAZIONE, exist_ok=True)
+os.makedirs(CARTELLA_WEB_POMERIGGIO, exist_ok=True)
+
 
 def raccogli_immagini_rss():
     print("   Raccolgo immagini pertinenti dai feed RSS...")
@@ -50,17 +53,17 @@ def raccogli_immagini_rss():
             elif 'media_thumbnail' in entry and entry.media_thumbnail:
                 img = entry.media_thumbnail[0].get('url', '')
             if img:
-                lista.append({"titolo": entry.get('title', '').strip(), "immagine": img})
+                lista.append({
+                    "titolo": entry.get('title', '').strip(),
+                    "immagine": img,
+                })
     return lista
 
 
-os.makedirs(CARTELLA_DESTINAZIONE, exist_ok=True)
-os.makedirs(CARTELLA_WEB_POMERIGGIO, exist_ok=True)
-
-
 def genera_contenuti_da_giornale(testo_ridotto):
-    print("9. Gemini sta preparando la brochure approfondita e il copione del podcast...")
+    print("9. Gemini sta preparando la brochure approfondita con immagini e il copione del podcast...")
     client_ai = genai.Client(api_key=GEMINI_API_KEY)
+    immagini_disponibili = json.dumps(raccogli_immagini_rss(), ensure_ascii=False)
 
     prompt = f"""
 Sei il direttore di una rassegna stampa pomeridiana approfondita basata su Il Sole 24 Ore, in formato app mobile + podcast audio.
@@ -77,7 +80,8 @@ Analizza il testo del quotidiano e restituisci ESCLUSIVAMENTE un JSON valido (se
         {{
           "titolo": "Titolo chiaro e informativo",
           "riassunto": "4-6 righe dettagliate: fatti, numeri, aziende/istituzioni coinvolte e contesto completo.",
-          "approfondimento": "2-3 righe di analisi: perché conta, impatti sui mercati o sull'economia reale, cosa aspettarsi nei prossimi giorni."
+          "approfondimento": "2-3 righe di analisi: perché conta, impatti sui mercati o sull'economia reale, cosa aspettarsi nei prossimi giorni.",
+          "immagine": "URL esatto preso dalla lista 'Immagini disponibili' se pertinente alla notizia, altrimenti stringa vuota"
         }}
       ]
     }},
@@ -99,9 +103,13 @@ Regole editoriali:
 - Economia e Mercati (aperta_default: true): 5-6 notizie ben approfondite.
 - Politica Italiana ed Estera (aperta_default: true): 5-6 notizie ben approfondite.
 - Notizie Locali e Altri Titoli (aperta_default: false): 3-5 titoli essenziali, escludendo cronaca nera o pettegolezzi.
+- Per il campo 'immagine', usa SOLO URL esatti presenti nella lista 'Immagini disponibili' se attinenti; se non c'è nulla di pertinente lascia "".
 
 Testo del giornale:
 {testo_ridotto}
+
+Immagini disponibili dai feed RSS:
+{immagini_disponibili}
 """
 
     modelli_da_provare = ["gemini-3.5-flash-lite", "gemini-2.5-flash-lite", "gemini-2.5-flash"]
@@ -140,6 +148,11 @@ def genera_html(dati):
         open_attr = "open" if sez.get("aperta_default", True) else ""
         cards_html = ""
         for n in notizie:
+            img_tag = (
+                f'<img src="{n["immagine"]}" alt="foto notizia" loading="lazy">'
+                if n.get("immagine")
+                else ""
+            )
             approf_tag = (
                 f'<div class="approfondimento"><strong>Analisi e impatto:</strong> {n["approfondimento"]}</div>'
                 if n.get("approfondimento")
@@ -147,6 +160,7 @@ def genera_html(dati):
             )
             cards_html += f"""
             <article class="card">
+                {img_tag}
                 <div class="card-body">
                     <h3>{n.get("titolo", "")}</h3>
                     <p>{n.get("riassunto", "")}</p>
@@ -198,6 +212,7 @@ def genera_html(dati):
 
         .card {{ background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); }}
         .card:last-child {{ margin-bottom: 0; }}
+        .card img {{ width: 100%; max-height: 230px; object-fit: cover; display: block; }}
         .card-body {{ padding: 16px; }}
         .card-body h3 {{ font-size: 1.08rem; margin-bottom: 9px; line-height: 1.3; }}
         .card-body p {{ font-size: 0.94rem; color: #e2e8f0; }}
