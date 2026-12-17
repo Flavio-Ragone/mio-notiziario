@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Briefing del Mattino</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 50px; }
+        .player-sticky { position: sticky; top: 0; z-index: 100; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 16px; }
+        .player-title { font-size: 0.85rem; color: var(--accent); font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        audio { width: 100%; height: 38px; border-radius: 20px; }
+        .speed-btns { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .speed-btns button { background: var(--border); color: var(--text); border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.78rem; cursor: pointer; }
+        .container { max-width: 700px; margin: 0 auto; padding: 16px; }
+        header { margin: 12px 0 22px; }
+        header h1 { font-size: 1.75rem; line-height: 1.2; }
+        header p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+
+        .sezione-tendina { margin-bottom: 18px; border-radius: 14px; border: 1px solid var(--border); background: rgba(30, 41, 59, 0.45); overflow: hidden; }
+        .sezione-tendina summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; user-select: none; }
+        .sezione-tendina summary::-webkit-details-marker { display: none; }
+        .titolo-sez { font-size: 1.08rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+        .titolo-sez::before { content: "▸"; display: inline-block; transition: transform 0.2s ease; color: var(--accent); }
+        .sezione-tendina[open] .titolo-sez::before { transform: rotate(90deg); }
+        .badge { font-size: 0.75rem; background: rgba(56, 189, 248, 0.15); color: #bae6fd; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+        .contenuto-sezione { padding: 14px; }
+
+        .card { background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); }
+        .card:last-child { margin-bottom: 0; }
+        .card img { width: 100%; max-height: 230px; object-fit: cover; display: block; }
+        .card-body { padding: 16px; }
+        .card-body h3 { font-size: 1.08rem; margin-bottom: 9px; line-height: 1.3; }
+        .card-body p { font-size: 0.94rem; color: #e2e8f0; }
+        .approfondimento { margin-top: 12px; padding: 11px 12px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid var(--accent); border-radius: 6px; font-size: 0.88rem; color: #e0f2fe; }
+        .fonte { display: inline-block; margin-top: 11px; color: var(--accent); text-decoration: none; font-size: 0.84rem; font-weight: 600; }
+    </style>
+</head>
+<body>
+    <div class="player-sticky">
+        <div class="player-title">
+            <span>🎙️ Podcast del Mattino</span>
+            <span>17 December 2026</span>
+        </div>
+        <audio id="podcast" controls preload="metadata">
+            <source src="podcast.mp3" type="audio/mpeg">
+        </audio>
+        <div class="speed-btns">
+            <button onclick="document.getElementById('podcast').playbackRate=1">1x</button>
+            <button onclick="document.getElementById('podcast').playbackRate=1.25">1.25x</button>
+            <button onclick="document.getElementById('podcast').playbackRate=1.5">1.5x</button>
+            <button onclick="document.getElementById('podcast').currentTime-=15">-15s</button>
+            <button onclick="document.getElementById('podcast').currentTime+=15">+15s</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Briefing del Mattino</h1>
+            <p>I mercati guardano ai tech e alle manovre industriali mentre la politica discute la legge di bilancio</p>
+        </header>
+        
+        <details class="sezione-tendina" open>
+            <summary>
+                <span class="titolo-sez">Economia e Mercati</span>
+                <span class="badge">5 notizie</span>
+            </summary>
+            <div class="contenuto-sezione">
+                
+            <article class="card">
+                <img src="https://i2.res.24o.it/images2010/S24/Documenti/2026/12/18/Immagini/Ritagli/imagoeconomica1376129-1797003579263-U22311736134MPn-1440x752@IlSole24Ore-Web.jpg" alt="foto notizia" loading="lazy">
+                <div class="card-body">
+                    <h3>Ex Ilva, da Arvedi investimenti fino a 5,8 miliardi</h3>
+                    <p>Il piano industriale presentato da Arvedi per Acciaierie d’Italia, l'ex Ilva, si articola in due distinti step di investimenti complessivi che arrivano fino a 5,8 miliardi di euro. Il primo blocco, pari a 2,8 miliardi, prevede l'installazione di un nuovo forno elettrico integrato con una linea ESP all'avanguardia. L'obiettivo strategico della proposta è la decarbonizzazione degli impianti siderurgici tarantini e il rilancio della produzione nazionale d'acciaio, coinvolgendo istituzioni, sindacati e la catena di fornitura metalmeccanica in un percorso di transizione ecologica ed energetica di rilevanza sistemica per l'economia italiana.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Questo piano rappresenta una svolta cruciale per la siderurgia italiana ed europea, segnando il passaggio a tecnologie di produzione a minor impatto ambientale. Nei prossimi giorni si aprirà il confronto decisivo con il governo e le parti sociali per valutare le coperture finanziarie e le tempistiche di attuazione.</div>
+                    <a class="fonte" href="https://www.ilsole24ore.com/art/ex-ilva-arvedi-investimenti-fino-58-miliardi-AJKOsVpC" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                <img src="https://i2.res.24o.it/images2010/S24/Documenti/2026/12/18/Immagini/Ritagli/RIALZOaperturaAndamentoAdobeStock_600977965-U21888151162vSf-1440x752@IlSole24Ore-Web.jpeg" alt="foto notizia" loading="lazy">
+                <div class="card-body">
+                    <h3>Borse, prove tecniche di rally natalizio. La stella dei tech illumina Milano (+2%), vola il Nasdaq</h3>
+                    <p>Le piazze finanziarie internazionali registrano una seduta all'insegna dell'ottimismo con prove tecniche di rally di fine anno. A Piazza Affari l'indice principale ha guadagnato il 2%, spinto dalle performance eccellenti del settore tecnologico e industriale, con protagonisti titoli come Technoprobe, STMicroelectronics e Prysmian. Oltreoceano, il Nasdaq ha registrato un forte rialzo, mentre a Wall Street continuano le dinamiche legate ai giganti dei semiconduttori e alle rassicurazioni governative sulla filiera tecnologica, nonostante le tensioni globali sulle catene di fornitura dei chip.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il clima di fiducia sui mercati azionari riflette le aspettative per le mosse delle banche centrali e la tenuta dei colossi tecnologici. La stretta della Bce e lo status quo della BoE delineano un quadro di politica monetaria prudente ma digerito dagli operatori.</div>
+                    <a class="fonte" href="https://www.ilsole24ore.com/art/borse-asia-positiva-il-rally-tech-wall-street-petrolio-rialzo-AJiQqfoC" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                <img src="https://i2.res.24o.it/images2010/S24/Documenti/2026/12/18/Immagini/Ritagli/Linea%20di%20produzione%20di%20La%20Spezia-U44432576838YoD-1440x752@IlSole24Ore-Web.jpg" alt="foto notizia" loading="lazy">
+                <div class="card-body">
+                    <h3>Difesa, l’Italia cresce più di Francia e Germania e guida le acquisizioni</h3>
+                    <p>L'industria italiana della difesa ha chiuso l'anno con risultati record, totalizzando 24,2 miliardi di euro di ricavi, che rappresentano un incremento del 9,5% rispetto all'esercizio precedente. Secondo il report di settore sul Sistema Difesa, il comparto italiano registra una crescita percentuale superiore a quella dei principali partner europei come Francia e Germania, posizionandosi come leader continentale nelle nuove acquisizioni strategiche, nella produzione avanzata e nello sviluppo di tecnologie duali per la sicurezza nazionale e internazionale.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il dinamismo del settore difesa conferma il ruolo industriale di primo piano dell'Italia in un contesto geopolitico complesso. Gli impatti sull'indotto manifatturiero e sull'innovazione tecnologica saranno centrali per i piani di investimento dei prossimi anni.</div>
+                    <a class="fonte" href="https://www.ilsole24ore.com/art/difesa-l-italia-cresce-piu-francia-e-germania-e-guida-acquisizioni-AJgdXioC" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                <img src="https://i2.res.24o.it/images2010/S24/Documenti/2026/12/18/Immagini/Ritagli/Imagoeconomica_1231316-U66115246366shx-1440x752@IlSole24Ore-Web.jpg" alt="foto notizia" loading="lazy">
+                <div class="card-body">
+                    <h3>Mps, mille euro in più nel bonus dei 16.500 bancari: arriverà a 2.500 euro</h3>
+                    <p>Importante accordo sindacale per Banca Monte dei Paschi di Siena, che ha definito con le organizzazioni dei lavoratori un incremento significativo del premio di risultato. Il bonus, destinato a circa 16.500 dipendenti bancari, aumenta quest'anno di mille euro portando la cifra complessiva a quota 2.500 euro per ciascun lavoratore, con criteri di distribuzione egualitari a parità di orario lavorativo. L'intesa premia i risultati positivi conseguiti dall'istituto senese e rafforza le relazioni industriali nel settore del credito.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'accordo rappresenta un segnale forte di redistribuzione della redditività bancaria ai dipendenti, in linea con i recenti trend positivi registrati dal settore del credito italiano e utile a consolidare il clima aziendale.</div>
+                    <a class="fonte" href="https://www.ilsole24ore.com/art/mps-mille-euro-piu-bonus-16500-bancari-arrivera-2500-euro-AJG629oC" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                <img src="https://i2.res.24o.it/images2010/S24/Documenti/2026/12/18/Immagini/Ritagli/365763.t.W600.H340.M4-U87382766200HyM-1440x752@IlSole24Ore-Web.jpg" alt="foto notizia" loading="lazy">
+                <div class="card-body">
+                    <h3>FlowPay, ok di Bankitalia a operare come Istituto moneta elettronica</h3>
+                    <p>FlowPay, fintech italiana interamente controllata da Bancomat, ha ricevuto l'autorizzazione ufficiale da parte della Banca d'Italia per operare in qualità di Istituto di moneta elettronica (Imel). Il via libera conclude positivamente il rigoroso iter procedurale avviato dall'azienda fiorentina, il cui modello di business punta a innovare i servizi di pagamento digitale e l'offerta di soluzioni finanziarie tecnologiche per il mercato delle imprese e dei consumatori, consolidando la partnership e la solidità del gruppo Bancomat.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il riconoscimento regolamentare permette a FlowPay di accelerare la propria strategia di crescita nel mercato fintech italiano, offrendo nuove soluzioni di incasso e pagamento in un settore in forte fermento competitivo.</div>
+                    <a class="fonte" href="https://www.ilsole24ore.com/art/flowpay-ok-bankitalia-operare-come-istituto-moneta-elettronica-AJPKuQpC" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            </div>
+        </details>
+        
+        <details class="sezione-tendina" open>
+            <summary>
+                <span class="titolo-sez">Politica Italiana ed Estera</span>
+                <span class="badge">5 notizie</span>
+            </summary>
+            <div class="contenuto-sezione">
+                
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Manovra, cambia la exit tax, soglia a 2 milioni e stretta sui paradisi fiscali</h3>
+                    <p>Nel corso dell'esame parlamentare della legge di bilancio, la maggioranza e il governo hanno riformulato le norme relative alla tassazione sui trasferimenti patrimoniali all'estero. La nuova formulazione della exit tax prevede l'innalzamento della soglia di applicazione a 2 milioni di euro, introducendo al contempo una stretta rigorosa contro i trasferimenti verso i paradisi fiscali extra-Ue. Vengono tuttavia previste specifiche tutele e garanzie per i contribuenti che trasferiscono la propria residenza fiscale all'interno dello Spazio economico europeo.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> La misura punta a bilanciare l'esigenza di attrarre e trattenere capitali produttivi in Italia con la lotta all'elusione fiscale internazionale, tutelando la libera circolazione all'interno del mercato unico europeo.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/politica/2026/12/17/manovra-cambia-la-exit-tax-soglia-a-2-milioni-e-stretta-sui-paradisi-fiscali_94e1d552-3d20-479a-ba21-3ccdb5dec3dc.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Manovra, verso l'esenzione dell'Irpef del 30% per gli under 30 al primo posto fisso</h3>
+                    <p>Tra gli emendamenti riformulati alla manovra finanziaria spicca la misura a favore dei giovani lavoratori. È in arrivo l'esenzione parziale dell'Irpef pari al 30% per i contribuenti con meno di trent'anni che firmano il loro primo contratto di lavoro a tempo indeterminato. Il beneficio fiscale, frutto della riformulazione di una proposta di Fratelli d'Italia, troverà applicazione nel corso del 2027 ed è rivolto ai percettori di redditi da lavoro dipendente fino a una soglia massima di 40mila euro annui.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'intervento mira a contrastare la precarizzazione giovanile e a incentivare l'occupazione stabile, offrendo un sostegno concreto al potere d'acquisto dei giovani all'inizio del loro percorso professionale.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/politica/2026/12/17/manovra-verso-lesenzione-dellirpef-del-30-per-gli-under-30-al-primo-posto_2d477acf-d087-4989-b8d5-34400db58f0e.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Schiaffo a Trump sui file Epstein, il Congresso si ribella e annulla il veto</h3>
+                    <p>Il Congresso degli Stati Uniti ha compiuto un passo politico clamoroso, superando a larga maggioranza e in modo bipartisan il veto del presidente Donald Trump sul disegno di legge relativo alla desecretazione dei file sul caso Epstein. Dopo il voto favorevole della Camera, anche il Senato ha confermato la decisione, annullando di fatto la scelta presidenziale. I legali della Casa Bianca hanno annunciato battaglia legale, definendo la legge incostituzionale e rivendicando il dovere di tutelare le prerogative dell'esecutivo federale.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Questo scontro istituzionale apre una crisi politica senza precedenti tra il Congresso e la presidenza Trump, con ripercussioni destinate a protrarsi nelle aule dei tribunali federali e nel dibattito pubblico americano.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/mondo/nordamerica/2026/12/17/epstein-via-libera-anche-al-senato-il-congresso-supera-il-veto-di-trump_2878a64e-2c82-47b7-b238-f0e139e645ca.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Meloni sente Eisenkot, Israele contrasti coloni estremisti e sblocchi fondi dell'Anp</h3>
+                    <p>Il presidente del Consiglio italiano ha avuto un colloquio telefonico con il leader politico israeliano Gadi Eisenkot, affrontando i temi caldi del Medio Oriente e della stabilità regionale. Durante la conversazione, il governo italiano ha ribadito la necessità che Israele adotti misure concrete per contrastare le violenze dei coloni estremisti in Cisgiordania e provveda allo sblocco dei fondi fiscali destinati all'Autorità Nazionale Palestinese, sottolineando l'importanza di accompagnare i rapporti diplomatici con l'Unione Europea con azioni tangibili.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il dialogo diplomatico conferma l'impegno dell'Italia nel promuovere soluzioni di pace e stabilità nell'area, mantenendo un canale di confronto aperto con le diverse forze politiche e istituzionali mediorientali.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/politica/2026/12/17/meloni-sente-eisenkot-israele-contrasti-coloni-estremisti-e-sblocchi-fondi-dellanp_9af9de6c-e51e-4a03-99fe-61300f14b880.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Depositato emendamento idroelettrico, contratti più brevi e più fondi alle Regioni</h3>
+                    <p>La partita sulle concessioni idroelettriche approda in Parlamento con il deposito di un emendamento specifico alla manovra. Il testo prevede una riduzione della durata dei contratti di concessione, che passano dall'ipotesi iniziale di vent'anni a un termine di sette anni, garantendo al contempo maggiori risorse finanziarie alle Regioni e confermando uno stanziamento di 800 milioni di euro. Vengono inoltre ridefiniti i parametri e le quote spettanti al GSE, comprese tra il 15% e il 25%.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> La misura ridisegna il quadro normativo di uno dei settori energetici strategici del Paese, bilanciando gli interessi degli enti territoriali con le scadenze e le regole europee in materia di concorrenza.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/politica/2026/12/17/depositato-emendamento-idroelettrico-contratti-piu-brevi-e-piu-fondi-alle-regioni_2aafd325-0de7-4c4a-885f-a30d28bb0d77.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            </div>
+        </details>
+        
+        <details class="sezione-tendina" >
+            <summary>
+                <span class="titolo-sez">Altre Notizie e Cronaca (Approfondimenti)</span>
+                <span class="badge">5 notizie</span>
+            </summary>
+            <div class="contenuto-sezione">
+                
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Milano prima per denunce nell'indice della criminalità</h3>
+                    <p>Il capoluogo lombardo si conferma in vetta alla classifica nazionale per numero di denunce presentate in rapporto alla popolazione, secondo il nuovo indice della criminalità elaborato sulla base dei dati ufficiali. I reati predatori, in particolare furti e borseggi nelle aree metropolitane e nelle stazioni, trainano il primato cittadino, mentre la città si colloca al quinto posto per quanto riguarda i casi di violenza sessuale.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il dato alimenta il dibattito sulla sicurezza urbana e sulla percezione del rischio nelle grandi metropoli italiane, spingendo le autorità a pianificare un rafforzamento dei controlli territoriali.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/cronaca/2026/12/17/milano-prima-per-denunce-nellindice-della-criminalita_a176a808-5182-423a-953e-d6f46b6c945a.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Viminale, stretta controlli su centri storici e stazioni durante le feste</h3>
+                    <p>Il Comitato nazionale per l'ordine e la sicurezza pubblica riunito al Viminale ha varato un piano straordinario di vigilanza in vista delle festività natalizie. Le misure prevedono un innalzamento dei controlli nei centri storici, nelle stazioni ferroviarie, nei luoghi di culto e in prossimità degli eventi di aggregazione pubblica, con un maggiore impiego di forze dell'ordine e pattuglie miste.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'obiettivo del ministero dell'Interno è garantire la massima sicurezza ai cittadini e ai turisti durante il periodo di maggiore afflusso festivo, prevenendo possibili criticità o minacce.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/cronaca/2026/12/17/viminale-stretta-controlli-su-centri-storici-e-stazioni-durante-le-feste_4dc8a766-ec93-405d-ae47-9cfec40c85ab.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Aura è la parola giovanile del 2026</h3>
+                    <p>È stata ufficialmente proclamata la parola giovanile dell'anno: il termine prescelto è aura, emerso al termine di una selezione condotta da una doppia giuria nell'ambito dell'iniziativa promossa dal linguista Giuseppe Arcangeli in collaborazione con l'Accademia della Crusca. La parola riflette le tendenze espressive e i codici linguistici delle nuove generazioni digitali.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'iniziativa testimonia l'evoluzione continua della lingua italiana e l'influenza dei social network e dei linguaggi giovanili sul lessico contemporaneo.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/cronaca/2026/12/17/aura-e-la-parola-giovanile-del-2026_6aa8f39a-676c-44fe-a036-24f5fc32d8c6.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Governo, da 2030 fondo per le pensioni delle Forze dell'ordine, 18,4 miliardi in 34 anni</h3>
+                    <p>Un emendamento presentato alla legge di bilancio introduce l'istituzione, a partire dal 2030, di un apposito fondo previdenziale dedicato al personale delle Forze dell'ordine e del comparto sicurezza. Lo stanziamento complessivo programmato ammonta a 18,4 miliardi di euro distribuiti in un arco temporale di 34 anni, con un regime a pieno a partire dal 2063 pari a circa un miliardo all'anno.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il provvedimento risponde alle richieste di tutela previdenziale avanzate dai sindacati del comparto sicurezza, riconoscendo la specificità e l'usura dei compiti istituzionali svolti.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/topnews/2026/12/17/governo-da-2030-fondo-per-le-pensioni-delle-forze-dellordine184-miliardi-in-34-anni_11211b50-1ff7-4185-9e84-01ca69bd5dd8.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            <article class="card">
+                
+                <div class="card-body">
+                    <h3>Corso di arabo in una scuola in Abruzzo, scoppia la polemica</h3>
+                    <p>L'attivazione di un corso extracurricolare di lingua araba all'interno di un istituto scolastico in Abruzzo ha scatenato un acceso dibattito politico e istituzionale. Da un lado, la dirigente scolastica ha difeso l'iniziativa come un'opportunità di arricchimento culturale, conoscenza e inclusione; dall'altro, esponenti politici locali hanno annunciato interrogazioni parlamentari al ministro dell'Istruzione Giuseppe Valditara.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> La polemica riaccende il confronto sui programmi educativi, sull'insegnamento delle lingue straniere e sul ruolo della scuola pubblica nell'integrazione e nel dialogo interculturale.</div>
+                    <a class="fonte" href="https://www.ansa.it/sito/notizie/cronaca/2026/12/17/corso-di-arabo-in-una-scuola-in-abruzzo-scoppia-la-polemica_d30c7336-e303-4291-8066-ea5c5a1cb288.html" target="_blank">Leggi articolo completo →</a>
+                </div>
+            </article>
+            
+            </div>
+        </details>
+        
+    </div>
+</body>
+</html>
