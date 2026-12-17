@@ -24,6 +24,36 @@ CARTELLA_DESTINAZIONE = './giornali_oggi'
 CARTELLA_WEB_POMERIGGIO = './ed-pomeriggio-7b3c9e1a'
 VOCE_PODCAST = 'it-IT-GiuseppeNeural'
 
+import feedparser
+
+FEED_IMMAGINI = [
+    "https://www.ilsole24ore.com/rss/economia.xml",
+    "https://www.ilsole24ore.com/rss/finanza.xml",
+    "https://www.ansa.it/sito/notizie/politica/politica_rss.xml",
+    "https://www.ansa.it/sito/notizie/mondo/mondo_rss.xml",
+]
+
+def raccogli_immagini_rss():
+    print("   Raccolgo immagini pertinenti dai feed RSS...")
+    lista = []
+    for url in FEED_IMMAGINI:
+        feed = feedparser.parse(url)
+        for entry in feed.entries[:8]:
+            img = ''
+            if 'media_content' in entry and entry.media_content:
+                img = entry.media_content[0].get('url', '')
+            elif 'enclosures' in entry and entry.enclosures:
+                for enc in entry.enclosures:
+                    if enc.get('type', '').startswith('image'):
+                        img = enc.get('href', '')
+                        break
+            elif 'media_thumbnail' in entry and entry.media_thumbnail:
+                img = entry.media_thumbnail[0].get('url', '')
+            if img:
+                lista.append({"titolo": entry.get('title', '').strip(), "immagine": img})
+    return lista
+
+
 os.makedirs(CARTELLA_DESTINAZIONE, exist_ok=True)
 os.makedirs(CARTELLA_WEB_POMERIGGIO, exist_ok=True)
 
