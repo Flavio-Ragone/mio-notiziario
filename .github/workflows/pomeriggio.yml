@@ -1,4 +1,38 @@
-- name: Pubblica la web app e il podcast del pomeriggio
+name: Edizione del Pomeriggio
+
+on:
+  schedule:
+    # 12:00 UTC = 13:00 ora italiana (solare) / 14:00 (legale)
+    - cron: '0 12 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  scarica-e-riassumi:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installa librerie
+        run: pip install -r requirements.txt
+
+      - name: Esegui scarica_giornale.py
+        env:
+          TG_API_ID: ${{ secrets.TG_API_ID }}
+          TG_API_HASH: ${{ secrets.TG_API_HASH }}
+          TG_STRING_SESSION: ${{ secrets.TG_STRING_SESSION }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python scarica_giornale.py
+
+      - name: Pubblica la web app e il podcast del pomeriggio
         run: |
           git config user.name "Notiziario Bot"
           git config user.email "bot@notiziario.local"
