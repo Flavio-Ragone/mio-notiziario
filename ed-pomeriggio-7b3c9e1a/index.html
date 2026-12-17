@@ -1,0 +1,190 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edizione del Pomeriggio</title>
+    <style>
+        :root { --bg: #0f172a; --card: #1e293b; --text: #f8fafc; --muted: #94a3b8; --accent: #38bdf8; --border: #334155; }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; background: var(--bg); color: var(--text); line-height: 1.55; padding-bottom: 50px; }
+        .player-sticky { position: sticky; top: 0; z-index: 100; background: rgba(15, 23, 42, 0.96); backdrop-filter: blur(12px); border-bottom: 1px solid var(--border); padding: 14px 16px; }
+        .player-title { font-size: 0.85rem; color: var(--accent); font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        audio { width: 100%; height: 38px; border-radius: 20px; }
+        .speed-btns { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+        .speed-btns button { background: var(--border); color: var(--text); border: none; padding: 5px 11px; border-radius: 12px; font-size: 0.78rem; cursor: pointer; }
+        .container { max-width: 700px; margin: 0 auto; padding: 16px; }
+        header { margin: 12px 0 22px; }
+        header h1 { font-size: 1.75rem; line-height: 1.2; }
+        header p { color: var(--muted); font-size: 0.95rem; margin-top: 6px; }
+
+        .sezione-tendina { margin-bottom: 18px; border-radius: 14px; border: 1px solid var(--border); background: rgba(30, 41, 59, 0.45); overflow: hidden; }
+        .sezione-tendina summary { list-style: none; cursor: pointer; padding: 15px 16px; display: flex; justify-content: space-between; align-items: center; background: #1e293b; user-select: none; }
+        .sezione-tendina summary::-webkit-details-marker { display: none; }
+        .titolo-sez { font-size: 1.08rem; font-weight: 700; color: var(--accent); display: flex; align-items: center; gap: 8px; }
+        .titolo-sez::before { content: "▸"; display: inline-block; transition: transform 0.2s ease; color: var(--accent); }
+        .sezione-tendina[open] .titolo-sez::before { transform: rotate(90deg); }
+        .badge { font-size: 0.75rem; background: rgba(56, 189, 248, 0.15); color: #bae6fd; padding: 3px 9px; border-radius: 999px; font-weight: 600; }
+        .contenuto-sezione { padding: 14px; }
+
+        .card { background: var(--card); border-radius: 12px; overflow: hidden; margin-bottom: 14px; border: 1px solid var(--border); }
+        .card:last-child { margin-bottom: 0; }
+        .card-body { padding: 16px; }
+        .card-body h3 { font-size: 1.08rem; margin-bottom: 9px; line-height: 1.3; }
+        .card-body p { font-size: 0.94rem; color: #e2e8f0; }
+        .approfondimento { margin-top: 12px; padding: 11px 12px; background: rgba(56, 189, 248, 0.1); border-left: 3px solid var(--accent); border-radius: 6px; font-size: 0.88rem; color: #e0f2fe; }
+    </style>
+</head>
+<body>
+    <div class="player-sticky">
+        <div class="player-title">
+            <span>🎙️ Podcast del Pomeriggio</span>
+            <span>17 December 2026</span>
+        </div>
+        <audio id="podcast" controls preload="metadata">
+            <source src="podcast.mp3" type="audio/mpeg">
+        </audio>
+        <div class="speed-btns">
+            <button onclick="document.getElementById('podcast').playbackRate=1">1x</button>
+            <button onclick="document.getElementById('podcast').playbackRate=1.25">1.25x</button>
+            <button onclick="document.getElementById('podcast').playbackRate=1.5">1.5x</button>
+            <button onclick="document.getElementById('podcast').currentTime-=15">-15s</button>
+            <button onclick="document.getElementById('podcast').currentTime+=15">+15s</button>
+        </div>
+    </div>
+
+    <div class="container">
+        <header>
+            <h1>Edizione del Pomeriggio</h1>
+            <p>Manovra e banche al centro del Cantiere, intesa storica sul lavoro e mercati in calo.</p>
+        </header>
+        
+        <details class="sezione-tendina" open>
+            <summary>
+                <span class="titolo-sez">Economia e Mercati</span>
+                <span class="badge">5 notizie</span>
+            </summary>
+            <div class="contenuto-sezione">
+                
+            <article class="card">
+                <div class="card-body">
+                    <h3>Manovra, banche e assicurazioni: un conto da 2,1 miliardi in quattro anni</h3>
+                    <p>Il governo ha modificato la stretta fiscale nel Ddl di Bilancio per banche e assicurazioni, cancellando l'addizionale Ires e il taglio secco alla deducibilità Irap. Tuttavia, un nuovo meccanismo di deducibilità frazionata e l'anticipo di liquidità aumentano il carico finanziario complessivo per gli intermediari tra il 2027 e il 2030. Complessivamente, il contributo del settore bancario e assicurativo sale a quasi 8 miliardi di euro, coinvolgendo anche fintech e istituti di moneta elettronica.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'accordo evita uno scontro frontale ma rappresenta un vero e proprio prestito senza interessi per lo Stato. Nei prossimi anni il settore creditizio dovrà gestire una contrazione temporanea della liquidità prima dei recuperi futuri.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>PENSIONI E RIVALUTAZIONI: IL CORRETTIVO DEL GOVERNO RIDUCE IL TAGLIO</h3>
+                    <p>L'esecutivo ha introdotto un correttivo sulle pensioni nella legge di bilancio che riduce di 99 milioni all'anno il sacrificio complessivo per i pensionati, portandolo a 786 milioni. Le modifiche si concentrano sulle fasce tra quattro e sei volte il trattamento minimo, ammorbidendo l'indicizzazione per gli assegni tra 32mila e 40mila euro lordi annui, pur lasciando una perdita netta di potere d'acquisto rispetto al sistema precedente.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il ritocco attenua i contraccolpi politici ma conferma la stretta previdenziale necessaria per far quadrare i conti pubblici, con impatti sensibili sulla classe media dei pensionati.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>ACCORDO STORICO TRA IMPRESE E SINDACATI SU RAPPRESENTANZA E SALARI</h3>
+                    <p>Confindustria e le principali organizzazioni sindacali (Cgil, Cisl, Uil) hanno firmato un accordo quadro storico su rappresentanza, assetti contrattuali e salari, a oltre trent'anni dal Protocollo del 1993. L'intesa definisce criteri qualitativi e quantitativi per misurare la rappresentatività, combatte il dumping dei contratti pirata e introduce clausole di salvaguardia per l'adeguamento dei salari all'inflazione reale.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'intesa offre stabilità alle relazioni industriali italiane e subordina l'accesso alle agevolazioni fiscali al rispetto della contrattazione di qualità, rilanciando il dialogo sociale.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>WALL STREET E BORSE: LA RIVINCITA DELLA OLD ECONOMY SULLE BIG TECH</h3>
+                    <p>Nel corso del 2026 i titoli tradizionali della old economy battono nettamente quelli ad alta crescita legati all'intelligenza artificiale a Wall Street. L'indice Russell 1000 Value registra solidi rialzi spinto da settori come energia, farmaceutica e grande distribuzione, mentre i panieri Growth subiscono correzioni a causa dei dubbi sulla redditività degli investimenti in IA e dei tassi elevati.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> La rotazione dei portafogli premia le aziende con flussi di cassa solidi e dividendi stabili in un contesto di maggiore incertezza macroeconomica globale.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>BOLLO SUI CONTI CORRENTI: AUMENTO A 250 EURO PER IMPRESE E CONDOMINI</h3>
+                    <p>Un emendamento del governo alla manovra innalza a 250 euro annui l'imposta di bollo sugli estratti conto per soggetti diversi dalle persone fisiche, incluse le società e i condomini obbligati ad avere un conto dedicato. La misura genererà un gettito stimato di oltre 500 milioni di euro per finanziare gli sgravi alle imprese, con un incremento del 150% rispetto ai livelli di inizio anno.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il rincaro rappresenta un ulteriore onere burocratico e finanziario per la gestione di immobili e attività economiche, sebbene la relazione tecnica escluda chiusure di massa dei conti.</div>
+                </div>
+            </article>
+            
+            </div>
+        </details>
+        
+        <details class="sezione-tendina" open>
+            <summary>
+                <span class="titolo-sez">Politica Italiana ed Estera</span>
+                <span class="badge">5 notizie</span>
+            </summary>
+            <div class="contenuto-sezione">
+                
+            <article class="card">
+                <div class="card-body">
+                    <h3>UCRAINA, SALVINI CHIEDE LO STOP ALLE ARMI E CREA TENSIONE NEL GOVERNO</h3>
+                    <p>Il vicepremier e leader della Lega Matteo Salvini ha ribadito la richiesta di non inviare ulteriori armi all'Ucraina finché il governo sarà in carica, riaccendendo le fibrilibrazioni nella maggioranza alla vigilia del nuovo decreto interministeriale. Nel frattempo, a sinistra, Avs tenta una difficile mediazione tra Pd e M5s sul programma elettorale del campo largo basato su formule di pace e tutela dei civili.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> La divisione sulla politica estera mette alla prova la tenuta dell'esecutivo e condiziona le strategie delle opposizioni in vista delle prossime scadenze elettorali.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>VERTICE UE A BRUXELLES: SOSTEGNO A KIEV E NOMINE BCE</h3>
+                    <p>I capi di Stato e di governo dell'Unione europea riuniti a Bruxelles hanno confermato il loro sostegno incrollabile all'Ucraina e rinviato a gennaio il negoziato sul bilancio comunitario 2028-2034. Al centro del summit anche le nomine ai vertici della Banca centrale europea, con l'attesa transizione verso la presidenza di Pablo Hernández de Cos.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'Europa cerca di mantenere coesione politica di fronte alle pressioni geopolitiche internazionali e alle divergenze transatlantiche con gli Stati Uniti.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>EX ILVA, COMMISSARI SCELGONO ARVEDI: PARTE IL NEGOZIATO ESCLUSIVO</h3>
+                    <p>I commissari straordinari dell'ex Ilva hanno completato la valutazione delle offerte per la gara, scegliendo la proposta del gruppo Arvedi che prevede investimenti industriali per 2,8 miliardi di euro, superando la concorrenza di Jindal. Il ministro delle Imprese Adolfo Urso ha confermato la bontà e la solidità del progetto industriale, dando il via al negoziato in esclusiva.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'accordo segna una svolta cruciale per il futuro dell'acciaio italiano e per la salvaguardia della capacità produttiva nazionale e dei livelli occupazionali.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>MACRON E ZELENSKY A PARIGI: ANNUNCIATO IL TEST DEL MISSILE FREJYA</h3>
+                    <p>Il presidente francese Emmanuel Macron e il leader ucraino Volodymyr Zelensky hanno annunciato per l'inizio del 2027 il primo test del sistema missilistico intercettore europeo-ucraino Freyja, sviluppato anche con la partecipazione italiana di Leonardo. Macron ha ribadito che l'Europa sostiene una pace giusta che non si traduca in una capitolazione dell'Ucraina.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> L'iniziativa rafforza l'autonomia strategica industriale della difesa europea in risposta alle mutevoli dinamiche delle alleanze internazionali.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>APPROVATO DEFINITIVAMENTE IL DECRETO SICUREZZA TRA STRETTE E FIDUCIE</h3>
+                    <p>Il Parlamento ha approvato in via definitiva l'ottavo decreto sicurezza del governo Meloni grazie al voto di fiducia al Senato. Il provvedimento introduce nuove norme più rigide per i reati commessi durante le manifestazioni di piazza e pone limiti stringenti all'accesso dei minori alle piattaforme social.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il pacchetto normativo rappresenta un pilastro della linea securitaria dell'esecutivo, ma continua a sollevare dibattiti politici e costituzionali sulle libertà associative.</div>
+                </div>
+            </article>
+            
+            </div>
+        </details>
+        
+        <details class="sezione-tendina" >
+            <summary>
+                <span class="titolo-sez">Notizie Locali e Altri Titoli</span>
+                <span class="badge">2 notizie</span>
+            </summary>
+            <div class="contenuto-sezione">
+                
+            <article class="card">
+                <div class="card-body">
+                    <h3>ITA AIRWAYS PUNTA SU MALPENSA PER UN NUOVO MINI HUB SULLE TRATTE LUNGHE</h3>
+                    <p>Il ceo di Ita Airways Joerg Eberhart ha annunciato in un'intervista al Sole 24 Ore l'intenzione di investire sullo scalo milanese di Malpensa per creare un hub dedicato ai voli intercontinentali e alle tratte di lungo raggio.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> La mossa strategica rafforza la presenza della compagnia aerea nel Nord Italia e rilancia la competitività internazionale dello scalo lombardo.</div>
+                </div>
+            </article>
+            
+            <article class="card">
+                <div class="card-body">
+                    <h3>FARMACEUTICA ITALIANA IN CRESCITA VERSO GLI 80 MILIARDI DI FATTURATO</h3>
+                    <p>Secondo le stime di Farmindustria, il settore farmaceutico italiano chiuderà il 2026 con un valore della produzione compreso tra 75 e 80 miliardi di euro e un export stabile intorno ai 70 miliardi, trainato dagli investimenti in innovazione.</p>
+                    <div class="approfondimento"><strong>Analisi e impatto:</strong> Il comparto si conferma un'eccellenza trainante dell'economia nazionale, pur richiedendo ulteriori interventi governativi sulla spesa farmaceutica.</div>
+                </div>
+            </article>
+            
+            </div>
+        </details>
+        
+    </div>
+</body>
+</html>
