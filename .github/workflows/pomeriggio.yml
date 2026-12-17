@@ -39,3 +39,12 @@ jobs:
           git add ed-pomeriggio-7b3c9e1a/
           git commit -m "Aggiornamento edizione del pomeriggio" || echo "Nessuna modifica"
           git push
+          
+      - name: Pubblica la web app e il podcast del pomeriggio
+        run: |
+          git config user.name "Notiziario Bot"
+          git config user.email "bot@notiziario.local"
+          git add ed-pomeriggio-7b3c9e1a/
+          git commit -m "Aggiornamento edizione del pomeriggio" || echo "Nessuna modifica"
+          git pull --rebase origin main
+          git push
