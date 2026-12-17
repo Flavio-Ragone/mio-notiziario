@@ -1,0 +1,37 @@
+name: Briefing del Mattino
+
+on:
+  schedule:
+    - cron: '30 6 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  genera-notiziario:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Configura Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Installa librerie
+        run: pip install -r requirements.txt
+
+      - name: Esegui mattina_web.py
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+        run: python mattina_web.py
+
+      - name: Pubblica la nuova web app e il podcast
+        run: |
+          git config user.name "Notiziario Bot"
+          git config user.email "bot@notiziario.local"
+          git add ed-9f8a2c4e1b7d3/
+          git commit -m "Aggiornamento edizione del mattino" || echo "Nessuna modifica"
+          git push
