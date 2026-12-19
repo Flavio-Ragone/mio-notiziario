@@ -282,7 +282,7 @@ Testo di supporto di Pagina {num_pagina}:
         try:
             print(f"   [Pag {num_pagina}] Gemini saturo, provo Groq Vision...")
             return chiama_fallback_openai_compat(
-                url="[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
+                url="https://api.groq.com/openai/v1/chat/completions",
                 api_key=GROQ_API_KEY,
                 modello="meta-llama/llama-4-scout-17b-16e-instruct",
                 prompt=prompt,
@@ -297,7 +297,7 @@ Testo di supporto di Pagina {num_pagina}:
         try:
             print(f"   [Pag {num_pagina}] Provo OpenRouter Vision...")
             return chiama_fallback_openai_compat(
-                url="[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)",
+                url="https://openrouter.ai/api/v1/chat/completions",
                 api_key=OPENROUTER_API_KEY,
                 modello="meta-llama/llama-4-scout:free",
                 prompt=prompt,
