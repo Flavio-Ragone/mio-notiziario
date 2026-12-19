@@ -4,13 +4,13 @@ on:
   schedule:
     # 12:00 UTC = 13:00 ora italiana (solare) / 14:00 (legale)
     - cron: '0 12 * * *'
-  workflow_dispatch:
+  workflow_dispatch: # Ti permette di lanciarlo a mano quando vuoi
 
 permissions:
   contents: write
 
 jobs:
-  scarica-e-riassumi:
+  pubblica-giornale:
     runs-on: ubuntu-latest
     steps:
       - name: Scarica il codice
@@ -24,23 +24,21 @@ jobs:
       - name: Installa librerie
         run: pip install -r requirements.txt
 
-      - name: Esegui scarica_giornale.py
+      - name: Scarica PDF da Telegram
         env:
           TG_API_ID: ${{ secrets.TG_API_ID }}
           TG_API_HASH: ${{ secrets.TG_API_HASH }}
           TG_STRING_SESSION: ${{ secrets.TG_STRING_SESSION }}
-          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-        run: python scarica_giornale.py
+        run: python scarica_pdf.py
 
-      - name: Pubblica la web app e il podcast del pomeriggio
-        run: |
-          git config user.name "Notiziario Bot"
-          git config user.email "bot@notiziario.local"
-          git add ed-pomeriggio-7b3c9e1a/
-          git commit -m "Aggiornamento edizione del pomeriggio" || echo "Nessuna modifica"
-          git push
-          
-      - name: Pubblica la web app e il podcast del pomeriggio
+      - name: Crea web app da PDF
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: python crea_app.py
+
+      - name: Pubblica la nuova edizione su GitHub Pages
         run: |
           git config user.name "Notiziario Bot"
           git config user.email "bot@notiziario.local"
