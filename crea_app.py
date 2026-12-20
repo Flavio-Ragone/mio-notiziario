@@ -37,18 +37,31 @@ CARTELLA_BASE = os.path.dirname(os.path.abspath(__file__))
 GEMINI_API_KEY = os.environ['GEMINI_API_KEY']
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '').strip()
 OPENROUTER_API_KEY = os.environ.get('OPENROUTER_API_KEY', '').strip()
-PERCORSO_PDF = os.path.join(CARTELLA_BASE, 'giornali_oggi', 'sole_oggi.pdf')
+CARTELLA_PDF = os.path.join(CARTELLA_BASE, 'giornali_oggi')
+PERCORSO_PDF = os.path.join(CARTELLA_PDF, 'sole_oggi.pdf')
+FILE_TESTATA = os.path.join(CARTELLA_PDF, 'testata_oggi.txt')
 CARTELLA_WEB = os.path.join(CARTELLA_BASE, 'ed-pomeriggio-7b3c9e1a')
 CARTELLA_IMG = os.path.join(CARTELLA_WEB, 'img')
 CARTELLA_PAGINE = os.path.join(CARTELLA_WEB, 'pagine')
-NOME_PDF_DOWNLOAD = 'Il_Sole_24_Ore.pdf'
 NOME_COPERTINA = 'copertina.jpg'
-MAX_PAGINE = 20  # Metti 5 per i test veloci
+MAX_PAGINE = 20  # Metti None per elaborare tutte le pagine del PDF
 MAX_WORKERS = 4  # Numero di pagine elaborate contemporaneamente
 
 os.makedirs(CARTELLA_WEB, exist_ok=True)
 os.makedirs(CARTELLA_IMG, exist_ok=True)
 os.makedirs(CARTELLA_PAGINE, exist_ok=True)
+
+
+def leggi_testata_corrente():
+    if os.path.exists(FILE_TESTATA):
+        with open(FILE_TESTATA, 'r', encoding='utf-8') as f:
+            parti = f.read().strip().split('|')
+            if len(parti) == 2:
+                return parti[0], parti[1]
+    return "Il Sole 24 Ore", "Il_Sole_24_Ore.pdf"
+
+
+NOME_TESTATA, NOME_PDF_DOWNLOAD = leggi_testata_corrente()
 
 
 def trova_modelli_gemini_piu_recenti(client_ai):
@@ -147,7 +160,7 @@ def estrai_pagine_pdf(percorso_pdf, max_pagine=MAX_PAGINE):
 
         pagine = []
         for i, pagina in enumerate(doc):
-            if i >= max_pagine:
+            if max_pagine is not None and i >= max_pagine:
                 break
             num = i + 1
 
@@ -206,9 +219,9 @@ def chiama_fallback_openai_compat(url, api_key, modello, prompt, jpeg_bytes, nom
     return pulisci_e_parse_json(contenuto)
 
 
-def rielabora_pagina_con_gemini(client_ai, modelli, num_pagina, testo_pagina, jpeg_bytes):
+def rielabora_pagina_con_gemini(client_ai, modelli, num_pagina, testo_pagina, jpeg_bytes, nome_testata):
     prompt = f"""
-Sei il redattore capo di un'edizione digitale mobile e desktop de Il Sole 24 Ore.
+Sei il redattore capo di un'edizione digitale mobile e desktop di {nome_testata}.
 Ti fornisco sia l'IMMAGINE della PAGINA {num_pagina} sia il testo estratto come supporto.
 
 Compiti:
@@ -277,12 +290,11 @@ Testo di supporto di Pagina {num_pagina}:
                 print(f"   [Pag {num_pagina}] Errore {modello} (t.{tentativo+1}): {e}. Riprovo tra {attesa}s...")
                 time.sleep(attesa)
 
-    # --- FALLBACK 1: GROQ (se configurata GROQ_API_KEY) ---
     if GROQ_API_KEY:
         try:
             print(f"   [Pag {num_pagina}] Gemini saturo, provo Groq Vision...")
             return chiama_fallback_openai_compat(
-                url="https://api.groq.com/openai/v1/chat/completions",
+                url="[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
                 api_key=GROQ_API_KEY,
                 modello="meta-llama/llama-4-scout-17b-16e-instruct",
                 prompt=prompt,
@@ -292,12 +304,11 @@ Testo di supporto di Pagina {num_pagina}:
         except Exception as e:
             print(f"   [Pag {num_pagina}] Fallback Groq fallito: {e}")
 
-    # --- FALLBACK 2: OPENROUTER (se configurata OPENROUTER_API_KEY) ---
     if OPENROUTER_API_KEY:
         try:
             print(f"   [Pag {num_pagina}] Provo OpenRouter Vision...")
             return chiama_fallback_openai_compat(
-                url="https://openrouter.ai/api/v1/chat/completions",
+                url="[https://openrouter.ai/api/v1/chat/completions](https://openrouter.ai/api/v1/chat/completions)",
                 api_key=OPENROUTER_API_KEY,
                 modello="meta-llama/llama-4-scout:free",
                 prompt=prompt,
@@ -319,8 +330,8 @@ def esc_js(testo):
     return html.escape(json.dumps(str(testo or ""), ensure_ascii=False), quote=True)
 
 
-def genera_feed_html(pagine_elaborate):
-    print("3. Costruisco la web app (web/index.html)...")
+def genera_feed_html(pagine_elaborate, nome_testata, nome_pdf_download):
+    print(f"3. Costruisco la web app ({CARTELLA_WEB}/index.html)...")
     data_oggi = datetime.now().strftime("%d %B %Y")
 
     top_5 = []
@@ -481,7 +492,7 @@ def genera_feed_html(pagine_elaborate):
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Il Sole 24 Ore · Edizione Digitale ({data_oggi})</title>
+    <title>{esc(nome_testata)} · Edizione Digitale ({data_oggi})</title>
     <style>
         :root[data-theme="light"] {{
             --bg: #f6e7dc;
@@ -520,7 +531,6 @@ def genera_feed_html(pagine_elaborate):
             padding-bottom: 60px;
             transition: background 0.2s, color 0.2s;
         }}
-
         .progress-bar {{
             position: fixed;
             top: 0;
@@ -531,7 +541,6 @@ def genera_feed_html(pagine_elaborate):
             z-index: 200;
             transition: width 0.08s linear;
         }}
-
         .topbar {{
             position: sticky;
             top: 0;
@@ -568,7 +577,6 @@ def genera_feed_html(pagine_elaborate):
             text-transform: uppercase;
             letter-spacing: 0.6px;
         }}
-
         .view-switch {{
             display: inline-flex;
             background: var(--surface);
@@ -593,7 +601,6 @@ def genera_feed_html(pagine_elaborate):
             color: #fff;
         }}
         :root[data-theme="dark"] .view-switch button.active {{ color: #111827; }}
-
         .actions {{
             display: flex;
             align-items: center;
@@ -620,7 +627,6 @@ def genera_feed_html(pagine_elaborate):
             white-space: nowrap;
         }}
         :root[data-theme="dark"] .btn-pdf {{ color: #111827; }}
-
         .nav-pagine {{
             display: flex;
             gap: 6px;
@@ -648,14 +654,12 @@ def genera_feed_html(pagine_elaborate):
             border-color: var(--accent);
         }}
         :root[data-theme="dark"] .chip-saved.active {{ color: #111827; }}
-
         .container {{
             max-width: 660px;
             margin: 0 auto;
             padding: 14px 12px;
             transition: max-width 0.25s ease;
         }}
-
         .hero-grid {{
             display: grid;
             grid-template-columns: 1fr;
@@ -666,7 +670,6 @@ def genera_feed_html(pagine_elaborate):
             grid-template-columns: 320px 1fr;
             align-items: stretch;
         }}
-
         .copertina-box {{
             background: var(--surface);
             border: 1px solid var(--border);
@@ -692,7 +695,6 @@ def genera_feed_html(pagine_elaborate):
             font-size: 0.8rem;
             color: var(--muted);
         }}
-
         .top5-box {{
             background: var(--surface);
             border: 1px solid var(--border);
@@ -722,7 +724,6 @@ def genera_feed_html(pagine_elaborate):
             font-size: 0.72rem;
             margin-right: 4px;
         }}
-
         .testata-pagina {{
             display: flex;
             align-items: center;
@@ -756,7 +757,6 @@ def genera_feed_html(pagine_elaborate):
             cursor: pointer;
             white-space: nowrap;
         }}
-
         .articoli-grid {{
             display: grid;
             grid-template-columns: 1fr;
@@ -769,7 +769,6 @@ def genera_feed_html(pagine_elaborate):
         :root[data-view="desktop"] .card-apertura {{
             grid-column: span 2;
         }}
-
         .articolo {{
             background: var(--surface);
             border: 1px solid var(--border);
@@ -807,7 +806,6 @@ def genera_feed_html(pagine_elaborate):
             transition: opacity 0.15s, transform 0.15s;
         }}
         .btn-save.saved {{ opacity: 1; transform: scale(1.15); }}
-
         .art-titolo {{
             font-family: Georgia, "Times New Roman", serif;
             font-size: calc(1.3rem * var(--font-scale));
@@ -820,7 +818,6 @@ def genera_feed_html(pagine_elaborate):
             margin-bottom: 10px;
             font-weight: 500;
         }}
-
         .art-img-wrap {{
             margin: 10px 0 12px;
             border-radius: 8px;
@@ -848,7 +845,6 @@ def genera_feed_html(pagine_elaborate):
             padding: 6px 4px 2px;
             line-height: 1.35;
         }}
-
         .slider-wrapper {{
             border-top: 1px solid var(--border);
             padding-top: 10px;
@@ -938,7 +934,6 @@ def genera_feed_html(pagine_elaborate):
             font-size: 0.72rem;
             color: var(--muted);
         }}
-
         .modal {{
             display: none;
             position: fixed;
@@ -984,7 +979,7 @@ def genera_feed_html(pagine_elaborate):
         <div class="topbar-inner">
             <div class="topbar-row">
                 <div class="testata">
-                    <h1>Il Sole 24 Ore</h1>
+                    <h1>{esc(nome_testata)}</h1>
                     <span>{data_oggi} · Edizione Digitale</span>
                 </div>
 
@@ -997,7 +992,7 @@ def genera_feed_html(pagine_elaborate):
                     <button class="btn-icon" onclick="cambiaFont(-0.08)" title="Riduci testo">A-</button>
                     <button class="btn-icon" onclick="cambiaFont(0.08)" title="Ingrandisci testo">A+</button>
                     <button class="btn-icon" id="themeBtn" onclick="toggleTheme()" title="Cambia tema">🌙</button>
-                    <a href="{NOME_PDF_DOWNLOAD}" download class="btn-pdf">⬇ PDF</a>
+                    <a href="{esc(nome_pdf_download)}" download class="btn-pdf">⬇ PDF</a>
                 </div>
             </div>
             <nav class="nav-pagine">
@@ -1153,6 +1148,9 @@ def main():
         from scarica_pdf import esegui_download
         esegui_download()
 
+    nome_testata, nome_pdf_download = leggi_testata_corrente()
+    print(f"   Testata attiva per oggi: {nome_testata} ({nome_pdf_download})")
+
     svuota_cartella_file(CARTELLA_IMG)
     svuota_cartella_file(CARTELLA_PAGINE)
 
@@ -1165,7 +1163,7 @@ def main():
     def elabora_singola(p):
         num = p['numero']
         print(f"   Avvio pagina {num}...")
-        risultato = rielabora_pagina_con_gemini(client_ai, modelli, num, p['testo'], p['jpeg_bytes'])
+        risultato = rielabora_pagina_con_gemini(client_ai, modelli, num, p['testo'], p['jpeg_bytes'], nome_testata)
         risultato["anteprima_pagina"] = p.get("anteprima_pagina", "")
         if not risultato.get("salta_pagina"):
             for idx, art in enumerate(risultato.get("articoli", [])):
@@ -1186,7 +1184,7 @@ def main():
             risultati_per_num[num] = res
 
     pagine_elaborate = [risultati_per_num[p['numero']] for p in pagine]
-    genera_feed_html(pagine_elaborate)
+    genera_feed_html(pagine_elaborate, nome_testata, nome_pdf_download)
 
 
 if __name__ == "__main__":
