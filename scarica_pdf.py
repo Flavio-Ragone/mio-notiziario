@@ -137,7 +137,6 @@ async def scarica_sole():
     percorso_fisso = os.path.join(CARTELLA_PDF, NOME_PDF_FISSO)
     oggi = datetime.now().strftime("%Y-%m-%d")
 
-    # Evita di riscaricare se l'edizione di oggi è già in locale
     if os.path.exists(percorso_fisso) and os.path.exists(FILE_DATA) and os.path.exists(FILE_TESTATA):
         with open(FILE_DATA, 'r', encoding='utf-8') as f:
             if f.read().strip() == oggi:
