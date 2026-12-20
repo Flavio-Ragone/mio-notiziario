@@ -28,31 +28,126 @@ STRING_SESSION = os.environ['TG_STRING_SESSION']
 client = TelegramClient(StringSession(STRING_SESSION), API_ID, API_HASH)
 
 CANALE_ORIGINE = 'Edicola Download'
-TESTO_BOTTONE_GIORNALE = 'Il Sole 24ore'
+
+# Ordine di priorità: (parole da cercare nel bottone Telegram, nome pulito, nome file web)
+GIORNALI_PRIORITA = [
+    (["sole 24ore", "sole 24 ore", "il sole"], "Il Sole 24 Ore", "Il_Sole_24_Ore.pdf"),
+    (["corriere della sera", "corriere"], "Corriere della Sera", "Corriere_della_Sera.pdf"),
+    (["la repubblica", "repubblica"], "la Repubblica", "La_Repubblica.pdf"),
+]
 
 CARTELLA_BASE = os.path.dirname(os.path.abspath(__file__))
 CARTELLA_PDF = os.path.join(CARTELLA_BASE, 'giornali_oggi')
 CARTELLA_WEB = os.path.join(CARTELLA_BASE, 'ed-pomeriggio-7b3c9e1a')
 NOME_PDF_FISSO = 'sole_oggi.pdf'
-NOME_PDF_DOWNLOAD = 'Il_Sole_24_Ore.pdf'
 FILE_DATA = os.path.join(CARTELLA_PDF, 'ultima_edizione.txt')
+FILE_TESTATA = os.path.join(CARTELLA_PDF, 'testata_oggi.txt')
 
 os.makedirs(CARTELLA_PDF, exist_ok=True)
 os.makedirs(CARTELLA_WEB, exist_ok=True)
 
 
+async def prova_scarica_giornale(canale_trovato, parole_chiave, nome_testata, nome_file_web):
+    print(f"\n--- Provo a cercare '{nome_testata}' negli ultimi 15 post ---")
+    link_bot = None
+    async for msg in client.iter_messages(canale_trovato, limit=15):
+        if msg.buttons:
+            for riga in msg.buttons:
+                for bottone in riga:
+                    testo_btn = (bottone.text or '').lower()
+                    if any(pk in testo_btn for pk in parole_chiave) and bottone.url:
+                        link_bot = bottone.url
+                        print(f"   Trovato bottone: '{bottone.text}'")
+                        break
+                if link_bot:
+                    break
+        if link_bot:
+            break
+
+    if not link_bot:
+        print(f"   Bottone per '{nome_testata}' non trovato.")
+        return False
+
+    parsed = urlparse(link_bot)
+    bot_username = parsed.path.strip('/')
+    start_param = parse_qs(parsed.query).get('start', [''])[0]
+    comando = f"/start {start_param}".strip()
+    print(f"   Invio '{comando}' a @{bot_username}...")
+
+    async with client.conversation(bot_username, timeout=90) as conv:
+        risposta = None
+        for tentativo in range(2):
+            try:
+                await conv.send_message(comando)
+                risposta = await conv.get_response()
+                break
+            except (asyncio.TimeoutError, TimeoutError):
+                print(f"   Timeout prima risposta per '{nome_testata}' (tentativo {tentativo + 1}/2).")
+
+        if not risposta:
+            return False
+
+        trovato_download = False
+        if risposta.buttons:
+            for riga in risposta.buttons:
+                for bottone in riga:
+                    if 'DOWNLOAD' in (bottone.text or '').upper():
+                        print(f"   Clicco su '{bottone.text}'...")
+                        await bottone.click()
+                        trovato_download = True
+                        break
+                if trovato_download:
+                    break
+
+        if not trovato_download:
+            print(f"   Bottone 'DOWNLOAD FILE' non trovato per '{nome_testata}'.")
+            return False
+
+        print(f"   In attesa del PDF di '{nome_testata}'...")
+        msg_file = None
+        for tentativo in range(2):
+            try:
+                msg_file = await conv.get_response()
+                break
+            except (asyncio.TimeoutError, TimeoutError):
+                print(f"   Timeout attesa PDF per '{nome_testata}' (tentativo {tentativo + 1}/2).")
+
+        if not msg_file or not msg_file.file:
+            print(f"   Il bot non ha inviato il PDF per '{nome_testata}'.")
+            return False
+
+        percorso_fisso = os.path.join(CARTELLA_PDF, NOME_PDF_FISSO)
+        percorso_web = os.path.join(CARTELLA_WEB, nome_file_web)
+        oggi = datetime.now().strftime("%Y-%m-%d")
+
+        print(f"   Scarico {msg_file.file.name or nome_file_web}...")
+        await msg_file.download_media(file=percorso_fisso)
+
+        shutil.copy2(percorso_fisso, percorso_web)
+        with open(FILE_DATA, 'w', encoding='utf-8') as f:
+            f.write(oggi)
+        with open(FILE_TESTATA, 'w', encoding='utf-8') as f:
+            f.write(f"{nome_testata}|{nome_file_web}")
+
+        print(f"FATTO! Scaricato '{nome_testata}' in {percorso_web}.")
+        return True
+
+
 async def scarica_sole():
     percorso_fisso = os.path.join(CARTELLA_PDF, NOME_PDF_FISSO)
-    percorso_web = os.path.join(CARTELLA_WEB, NOME_PDF_DOWNLOAD)
     oggi = datetime.now().strftime("%Y-%m-%d")
 
-    # Evita di riscaricare il PDF se hai già scaricato l'edizione di oggi
-    if os.path.exists(percorso_fisso) and os.path.exists(FILE_DATA):
+    # Evita di riscaricare se l'edizione di oggi è già in locale
+    if os.path.exists(percorso_fisso) and os.path.exists(FILE_DATA) and os.path.exists(FILE_TESTATA):
         with open(FILE_DATA, 'r', encoding='utf-8') as f:
             if f.read().strip() == oggi:
-                shutil.copy2(percorso_fisso, percorso_web)
-                print(f"PDF di oggi ({oggi}) già presente in locale. Salto il download!")
-                return
+                with open(FILE_TESTATA, 'r', encoding='utf-8') as ft:
+                    dati_t = ft.read().strip().split('|')
+                    if len(dati_t) == 2:
+                        nome_t, file_w = dati_t
+                        shutil.copy2(percorso_fisso, os.path.join(CARTELLA_WEB, file_w))
+                        print(f"PDF di oggi ({oggi} - {nome_t}) già presente. Salto il download!")
+                        return
 
     print(f"1. Cerco il canale '{CANALE_ORIGINE}'...")
     canale_trovato = None
@@ -65,80 +160,15 @@ async def scarica_sole():
     if not canale_trovato:
         raise RuntimeError(f"Canale '{CANALE_ORIGINE}' non trovato.")
 
-    print(f"2. Cerco il bottone '{TESTO_BOTTONE_GIORNALE}' negli ultimi 15 post...")
-    link_bot = None
-    async for msg in client.iter_messages(canale_trovato, limit=15):
-        if msg.buttons:
-            for riga in msg.buttons:
-                for bottone in riga:
-                    if TESTO_BOTTONE_GIORNALE.lower() in (bottone.text or '').lower() and bottone.url:
-                        link_bot = bottone.url
-                        break
-                if link_bot:
-                    break
-        if link_bot:
-            break
+    for parole_chiave, nome_testata, nome_file_web in GIORNALI_PRIORITA:
+        try:
+            riuscito = await prova_scarica_giornale(canale_trovato, parole_chiave, nome_testata, nome_file_web)
+            if riuscito:
+                return
+        except Exception as e:
+            print(f"   Errore imprevisto su '{nome_testata}': {e}. Passo al prossimo...")
 
-    if not link_bot:
-        raise RuntimeError(f"Bottone '{TESTO_BOTTONE_GIORNALE}' non trovato.")
-
-    parsed = urlparse(link_bot)
-    bot_username = parsed.path.strip('/')
-    start_param = parse_qs(parsed.query).get('start', [''])[0]
-    comando = f"/start {start_param}".strip()
-    print(f"3. Invio '{comando}' a @{bot_username}...")
-
-    async with client.conversation(bot_username, timeout=120) as conv:
-        risposta = None
-        for tentativo in range(2):
-            try:
-                await conv.send_message(comando)
-                risposta = await conv.get_response()
-                break
-            except (asyncio.TimeoutError, TimeoutError):
-                print(f"   Timeout del bot sulla prima risposta (tentativo {tentativo + 1}/2), riprovo...")
-
-        if not risposta:
-            raise TimeoutError(f"@{bot_username} non ha risposto dopo 2 tentativi.")
-
-        trovato_download = False
-        if risposta.buttons:
-            for riga in risposta.buttons:
-                for bottone in riga:
-                    if 'DOWNLOAD' in (bottone.text or '').upper():
-                        print(f"4. Clicco su '{bottone.text}'...")
-                        await bottone.click()
-                        trovato_download = True
-                        break
-                if trovato_download:
-                    break
-
-        if not trovato_download:
-            raise RuntimeError("Bottone 'DOWNLOAD FILE' non trovato nella risposta del bot.")
-
-        print("5. In attesa del PDF dal bot...")
-        msg_file = None
-        for tentativo in range(2):
-            try:
-                msg_file = await conv.get_response()
-                break
-            except (asyncio.TimeoutError, TimeoutError):
-                print(f"   Timeout in attesa del PDF (tentativo {tentativo + 1}/2), continuo ad aspettare...")
-
-        if not msg_file:
-            raise TimeoutError(f"@{bot_username} non ha inviato il PDF entro il tempo massimo.")
-
-        if not msg_file.file:
-            raise RuntimeError(f"Il bot non ha inviato un file. Risposta: {msg_file.text}")
-
-        print(f"6. Scarico {msg_file.file.name or 'PDF'}...")
-        await msg_file.download_media(file=percorso_fisso)
-
-        shutil.copy2(percorso_fisso, percorso_web)
-        with open(FILE_DATA, 'w', encoding='utf-8') as f:
-            f.write(oggi)
-
-        print(f"FATTO! Salvato in {percorso_fisso} e pronto per il sito in {percorso_web}.")
+    raise RuntimeError("Nessun quotidiano disponibile (falliti Il Sole 24 Ore, Corriere della Sera e la Repubblica).")
 
 
 def esegui_download():
