@@ -44,7 +44,7 @@ CARTELLA_WEB = os.path.join(CARTELLA_BASE, 'ed-pomeriggio-7b3c9e1a')
 CARTELLA_IMG = os.path.join(CARTELLA_WEB, 'img')
 CARTELLA_PAGINE = os.path.join(CARTELLA_WEB, 'pagine')
 NOME_COPERTINA = 'copertina.jpg'
-MAX_PAGINE = 20  # Metti None per elaborare tutte le pagine del PDF
+MAX_PAGINE = none  # Metti None per elaborare tutte le pagine del PDF
 MAX_WORKERS = 4  # Numero di pagine elaborate contemporaneamente
 
 os.makedirs(CARTELLA_WEB, exist_ok=True)
