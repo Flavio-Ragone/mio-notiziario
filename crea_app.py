@@ -13,6 +13,7 @@ from PIL import Image
 from google import genai
 from google.genai import types
 
+MAX_PAGINE = None  # Elabora TUTTE le pagine del PDF
 
 def carica_chiavi_locali(nome_file='chiavi.txt'):
     cartella_script = os.path.dirname(os.path.abspath(__file__))
