@@ -30,14 +30,20 @@ def carica_chiavi_locali(nome_file='chiavi.txt'):
 
 carica_chiavi_locali()
 
-GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
-if not GEMINI_API_KEY:
-    print("Avviso: GEMINI_API_KEY non impostata in scarica_pdf.py (proseguo con il download).")
-
 CARTELLA_BASE = os.path.dirname(os.path.abspath(__file__))
-GEMINI_API_KEY = os.environ['GEMINI_API_KEY']
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
 GROQ_API_KEY = os.environ.get('GROQ_API_KEY', '').strip()
 OPENROUTER_API_KEY = os.environ.get('OPENROUTER_API_KEY', '').strip()
+
+if not (GEMINI_API_KEY or GROQ_API_KEY or OPENROUTER_API_KEY):
+    raise EnvironmentError(
+        "Nessuna API key trovata! Imposta almeno una tra GEMINI_API_KEY, "
+        "GROQ_API_KEY o OPENROUTER_API_KEY in chiavi.txt o nell'ambiente."
+    )
+
+if not GEMINI_API_KEY:
+    print("Avviso: GEMINI_API_KEY non impostata; userò solo i provider di fallback configurati.")
+
 CARTELLA_PDF = os.path.join(CARTELLA_BASE, 'giornali_oggi')
 PERCORSO_PDF = os.path.join(CARTELLA_PDF, 'sole_oggi.pdf')
 FILE_TESTATA = os.path.join(CARTELLA_PDF, 'testata_oggi.txt')
@@ -57,7 +63,7 @@ def leggi_testata_corrente():
         with open(FILE_TESTATA, 'r', encoding='utf-8') as f:
             parti = f.read().strip().split('|')
             if len(parti) == 2:
-                return parti[0], parti[1]
+                return parti[0].strip(), parti[1].strip()
     return "Il Sole 24 Ore", "Il_Sole_24_Ore.pdf"
 
 
@@ -266,33 +272,34 @@ Restituisci ESCLUSIVAMENTE un JSON valido con questa struttura:
 Testo di supporto di Pagina {num_pagina}:
 {testo_pagina}
 """
-    for modello in modelli:
-        for tentativo in range(2):
-            try:
-                risposta = client_ai.models.generate_content(
-                    model=modello,
-                    contents=[
-                        types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"),
-                        prompt,
-                    ],
-                    config={"response_mime_type": "application/json"},
-                )
-                return pulisci_e_parse_json(risposta.text)
-            except Exception as e:
-                msg = str(e)
-                if "404" in msg or "NOT_FOUND" in msg:
-                    print(f"   [Pag {num_pagina}] Modello {modello} non disponibile, passo al successivo...")
-                    break
-                if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
-                    print(f"   [Pag {num_pagina}] Quota esaurita su {modello}, passo subito al prossimo provider...")
-                    break
-                attesa = 3 * (tentativo + 1)
-                print(f"   [Pag {num_pagina}] Errore {modello} (t.{tentativo+1}): {e}. Riprovo tra {attesa}s...")
-                time.sleep(attesa)
+    if client_ai is not None:
+        for modello in modelli:
+            for tentativo in range(2):
+                try:
+                    risposta = client_ai.models.generate_content(
+                        model=modello,
+                        contents=[
+                            types.Part.from_bytes(data=jpeg_bytes, mime_type="image/jpeg"),
+                            prompt,
+                        ],
+                        config={"response_mime_type": "application/json"},
+                    )
+                    return pulisci_e_parse_json(risposta.text)
+                except Exception as e:
+                    msg = str(e)
+                    if "404" in msg or "NOT_FOUND" in msg:
+                        print(f"   [Pag {num_pagina}] Modello {modello} non disponibile, passo al successivo...")
+                        break
+                    if "429" in msg or "RESOURCE_EXHAUSTED" in msg:
+                        print(f"   [Pag {num_pagina}] Quota esaurita su {modello}, passo subito al prossimo provider...")
+                        break
+                    attesa = 3 * (tentativo + 1)
+                    print(f"   [Pag {num_pagina}] Errore {modello} (t.{tentativo+1}): {e}. Riprovo tra {attesa}s...")
+                    time.sleep(attesa)
 
     if GROQ_API_KEY:
         try:
-            print(f"   [Pag {num_pagina}] Gemini saturo, provo Groq Vision...")
+            print(f"   [Pag {num_pagina}] Provo Groq Vision...")
             return chiama_fallback_openai_compat(
                 url="[https://api.groq.com/openai/v1/chat/completions](https://api.groq.com/openai/v1/chat/completions)",
                 api_key=GROQ_API_KEY,
@@ -360,7 +367,7 @@ def genera_feed_html(pagine_elaborate, nome_testata, nome_pdf_download):
         if p.get("salta_pagina"):
             continue
         num = p.get("pagina", "?")
-        sezione_raw = p.get("sezione", f"Pagina {num}")
+        sezione_raw = str(p.get("sezione", f"Pagina {num}"))
         sezione = esc(sezione_raw)
         articoli = p.get("articoli", [])
         anteprima_pag = p.get("anteprima_pagina", "")
@@ -368,9 +375,9 @@ def genera_feed_html(pagine_elaborate, nome_testata, nome_pdf_download):
             continue
 
         label_chip = f"P.{num}"
-        if sezione not in sezioni_viste and isinstance(num, int) and num <= 10:
-            sezioni_viste.add(sezione)
-            label_chip = f"P.{num} · {sezione[:12]}"
+        if sezione_raw not in sezioni_viste and isinstance(num, int) and num <= 10:
+            sezioni_viste.add(sezione_raw)
+            label_chip = f"P.{num} · {esc(sezione_raw[:12])}"
         nav_html += f'<a href="#pag-{num}" class="chip">{label_chip}</a>'
 
         cards_html = ""
@@ -387,12 +394,12 @@ def genera_feed_html(pagine_elaborate, nome_testata, nome_pdf_download):
 
             img_html = ""
             if art.get("immagine_file"):
-                img_src = art["immagine_file"]
+                img_src = esc(art["immagine_file"])
                 didascalia_raw = art.get("immagine_didascalia", "")
                 didascalia = esc(didascalia_raw)
                 cap_html = f'<figcaption class="art-img-cap">{didascalia}</figcaption>' if didascalia else ""
                 img_html = (
-                    f'<figure class="art-img-wrap" onclick="apriModal({esc_js(img_src)}, {esc_js(didascalia_raw or titolo_raw)})">'
+                    f'<figure class="art-img-wrap" onclick="apriModal({esc_js(art["immagine_file"])}, {esc_js(didascalia_raw or titolo_raw)})">'
                     f'<img src="{img_src}" alt="{didascalia or titolo}" loading="lazy">'
                     f'{cap_html}'
                     f'</figure>'
@@ -1171,22 +1178,11 @@ def genera_feed_html(pagine_elaborate, nome_testata, nome_pdf_download):
     print(f"FATTO! Apri {percorso_html} per vedere la nuova edizione digitale.")
 
 
-def pdf_gia_scaricato_oggi(percorso_pdf):
-    if not os.path.exists(percorso_pdf):
-        return False
-    if os.path.getsize(percorso_pdf) < 1_000_000:
-        return False
-    data_file = datetime.fromtimestamp(os.path.getmtime(percorso_pdf)).date()
-    return data_file == datetime.now().date()
-
-
 def main():
-    if pdf_gia_scaricato_oggi(PERCORSO_PDF):
-        print(f"0. PDF di oggi già presente in {PERCORSO_PDF}. Salto Telegram!")
-    else:
-        print("0. PDF di oggi non trovato (o non aggiornato). Avvio il download da Telegram...")
-        from scarica_pdf import esegui_download
-        esegui_download()
+    if not os.path.exists(PERCORSO_PDF):
+        raise FileNotFoundError(
+            f"PDF non trovato in {PERCORSO_PDF}. Esegui prima lo step di download da Telegram."
+        )
 
     nome_testata, nome_pdf_download = leggi_testata_corrente()
     print(f"   Testata attiva per oggi: {nome_testata} ({nome_pdf_download})")
@@ -1195,15 +1191,17 @@ def main():
     svuota_cartella_file(CARTELLA_PAGINE)
 
     pagine = estrai_pagine_pdf(PERCORSO_PDF)
-    client_ai = genai.Client(api_key=GEMINI_API_KEY)
-    modelli = trova_modelli_gemini_piu_recenti(client_ai)
+    client_ai = genai.Client(api_key=GEMINI_API_KEY) if GEMINI_API_KEY else None
+    modelli = trova_modelli_gemini_piu_recenti(client_ai) if client_ai else []
 
     print(f"2. Elaboro {len(pagine)} pagine in parallelo ({MAX_WORKERS} alla volta)...")
 
     def elabora_singola(p):
         num = p['numero']
         print(f"   Avvio pagina {num}...")
-        risultato = rielabora_pagina_con_gemini(client_ai, modelli, num, p['testo'], p['jpeg_bytes'], nome_testata)
+        risultato = rielabora_pagina_con_gemini(
+            client_ai, modelli, num, p['testo'], p['jpeg_bytes'], nome_testata
+        )
         risultato["anteprima_pagina"] = p.get("anteprima_pagina", "")
         if not risultato.get("salta_pagina"):
             for idx, art in enumerate(risultato.get("articoli", [])):
