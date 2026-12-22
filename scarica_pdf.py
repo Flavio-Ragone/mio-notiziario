@@ -30,10 +30,9 @@ def carica_chiavi_locali(nome_file='chiavi.txt'):
 
 carica_chiavi_locali()
 
-if 'GEMINI_API_KEY' not in os.environ or not os.environ['GEMINI_API_KEY'].strip():
-    raise EnvironmentError(
-        "GEMINI_API_KEY non trovata! Assicurati che sia presente in chiavi.txt o nelle variabili d'ambiente."
-    )
+GEMINI_API_KEY = os.environ.get('GEMINI_API_KEY', '').strip()
+if not GEMINI_API_KEY:
+    print("Avviso: GEMINI_API_KEY non impostata in scarica_pdf.py (proseguo con il download).")
 
 CARTELLA_BASE = os.path.dirname(os.path.abspath(__file__))
 GEMINI_API_KEY = os.environ['GEMINI_API_KEY']
