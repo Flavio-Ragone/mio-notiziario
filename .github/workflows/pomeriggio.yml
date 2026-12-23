@@ -2,9 +2,9 @@ name: Edizione del Pomeriggio
 
 on:
   schedule:
-    # 12:00 UTC = 13:00 ora italiana (solare) / 14:00 (legale)
-    - cron: '0 12 * * *'
-  workflow_dispatch: # Ti permette di lanciarlo a mano quando vuoi
+    # 12:17 UTC = 13:17 ora solare / 14:17 ora legale italiana
+    - cron: "17 12 * * *"
+  workflow_dispatch:
 
 permissions:
   contents: write
@@ -19,7 +19,7 @@ jobs:
       - name: Configura Python
         uses: actions/setup-python@v5
         with:
-          python-version: '3.12'
+          python-version: "3.12"
 
       - name: Installa librerie
         run: pip install -r requirements.txt
@@ -33,10 +33,9 @@ jobs:
 
       - name: Crea web app da PDF
         env:
-          TG_API_ID: ${{ secrets.TG_API_ID }}
-          TG_API_HASH: ${{ secrets.TG_API_HASH }}
-          TG_STRING_SESSION: ${{ secrets.TG_STRING_SESSION }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
         run: python crea_app.py
 
       - name: Pubblica la nuova edizione su GitHub Pages
